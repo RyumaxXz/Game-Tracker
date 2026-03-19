@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="auth-page" class="auth-container">
+    <div class="auth-card">
+        <h1>🎮 Login</h1>
+
+        <div id="auth-tabs">
+            <button id="login-tab" class="tab-btn active" onclick="showLogin()">Login</button>
+            <button id="register-tab" class="tab-btn" onclick="showRegister()">Register</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+            <input type="text" id="login-username" placeholder="Username" required>
+            <input type="password" id="login-password" placeholder="Password" required>
+            <button class="btn-primary full-width" type="submit">Login</button>
+        </form>
+
+        <form id="register-form" class="auth-form" style="display:none;">
+            <input type="text" id="register-username" placeholder="Username" required>
+            <input type="password" id="register-password" placeholder="Password" required>
+            <button class="btn-primary full-width" type="submit">Register</button>
+        </form>
+
+        <div id="auth-message"></div>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+
+<header>
+    <div class="container header-flex">
+        <div class="logo-area">
+            <h1>🎮 My Game Tracker</h1>
+        </div>
+
+        <div class="user-area">
+            <span id="username"></span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('add')">➕ Add Game</button>
+        <button class="tab" onclick="switchTab('list')">🎮 My Games</button>
+    </div>
+
+    <!-- ADD GAME -->
+    <section id="tab-add" class="card tab-content active">
+        <h2>Add Game</h2>
+        <form id="game-form">
+            <input type="text" id="game-name" placeholder="Game Name" required>
+            <input type="number" id="hours-played" placeholder="Hours" required>
+
+            <select id="rank" required>
+                <option value="">Select Rank</option>
+                <option value="Bronze">Bronze</option>
+                <option value="Silver">Silver</option>
+                <option value="Gold">Gold</option>
+                <option value="Platinum">Platinum</option>
+                <option value="Diamond">Diamond</option>
+                <option value="Master">Master</option>
+            </select>
+
+            <button class="btn-primary" type="submit">Add</button>
+        </form>
+    </section>
+
+    <!-- GAME LIST -->
+    <section id="tab-list" class="card tab-content">
+        <h2>Your Games</h2>
+        <div id="games-container" class="games-grid"></div>
+    </section>
+
+</main>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
