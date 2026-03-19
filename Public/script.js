@@ -11,12 +11,15 @@ const gameIcons = {
 // ---------- PER-GAME RANK ICONS ----------
 const rankIcons = {
     "Valorant": {
+        Iron: "images/valorant/iron.png",
         Bronze: "images/valorant/bronze.png",
         Silver: "images/valorant/silver.png",
         Gold: "images/valorant/gold.png",
         Platinum: "images/valorant/platinum.png",
         Diamond: "images/valorant/diamond.png",
-        Master: "images/valorant/master.png"
+        Ascendent: "images/valorant/ascendent.png",
+        Immortal: "images/valorant/immortal.png",
+        Radiant: "images/valorant/radiant.png"
     },
     "Fortnite": {
         Bronze: "images/fortnite/bronze.png",
