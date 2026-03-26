@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
         alert(data.success ? "Registered!" : data.error);
     };
 
-    // ---------- ADD GAME (FIXED) ----------
+    // ---------- ADD GAME  ----------
     document.getElementById("game-form").onsubmit = async (e) => {
         e.preventDefault();
 
@@ -167,10 +167,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         await loadGames();
 
-        // 🔥 SWITCH TAB AFTER ADD
+        //  SWITCH TAB AFTER ADD
         switchTab("list");
 
-        // 🔥 RESET FORM
+        //  RESET FORM
         document.getElementById("game-form").reset();
     };
 
