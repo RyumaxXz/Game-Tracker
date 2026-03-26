@@ -27,7 +27,7 @@ const rankIcons = {
         Gold: "images/fortnite/gold.png",
         Platinum: "images/fortnite/platinum.png",
         Diamond: "images/fortnite/diamond.png",
-        Master: "images/fortnite/master.png"
+        Elite: "images/fortnite/elite.png"
     },
     "CSGO": {
         Bronze: "images/csgo/bronze.png",
@@ -46,6 +46,29 @@ const rankIcons = {
         Master: "images/lol/master.png"
     }
 };
+
+// ---------- UPDATE RANK DROPDOWN ----------
+function updateRankOptions() {
+    const game = document.getElementById("game-name").value;
+    const rankSelect = document.getElementById("rank");
+
+    rankSelect.innerHTML = "";
+
+    if (!rankIcons[game]) return;
+
+    const defaultOption = document.createElement("option");
+    defaultOption.textContent = "Select Rank";
+    defaultOption.disabled = true;
+    defaultOption.selected = true;
+    rankSelect.appendChild(defaultOption);
+
+    Object.keys(rankIcons[game]).forEach(rank => {
+        const option = document.createElement("option");
+        option.value = rank;
+        option.textContent = rank;
+        rankSelect.appendChild(option);
+    });
+}
 
 // ---------- TABS ----------
 function switchTab(tab) {
@@ -66,56 +89,94 @@ function showLogin() {
     document.getElementById("login-form").style.display = "block";
     document.getElementById("register-form").style.display = "none";
 
-    document.getElementById("login-tab").classList.add("active");
-    document.getElementById("register-tab").classList.remove("active");
+    document.getElementById("login-tab")?.classList.add("active");
+    document.getElementById("register-tab")?.classList.remove("active");
 }
 
 function showRegister() {
     document.getElementById("login-form").style.display = "none";
     document.getElementById("register-form").style.display = "block";
 
-    document.getElementById("register-tab").classList.add("active");
-    document.getElementById("login-tab").classList.remove("active");
+    document.getElementById("register-tab")?.classList.add("active");
+    document.getElementById("login-tab")?.classList.remove("active");
 }
 
-// ---------- LOGIN ----------
-document.getElementById("login-form").onsubmit = async (e) => {
-    e.preventDefault();
+// ---------- INIT ----------
+document.addEventListener("DOMContentLoaded", () => {
 
-    const username = document.getElementById("login-username").value;
-    const password = document.getElementById("login-password").value;
+    // rank change
+    document.getElementById("game-name")?.addEventListener("change", updateRankOptions);
 
-    const res = await fetch("/api/login", {
-        method: "POST",
-        body: JSON.stringify({ username, password })
-    });
+    // ---------- LOGIN ----------
+    document.getElementById("login-form").onsubmit = async (e) => {
+        e.preventDefault();
 
-    const data = await res.json();
+        const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                username: document.getElementById("login-username").value,
+                password: document.getElementById("login-password").value
+            })
+        });
 
-    if (data.token) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("username", data.username);
-        initApp();
-    } else {
-        alert(data.error);
-    }
-};
+        const data = await res.json();
 
-// ---------- REGISTER ----------
-document.getElementById("register-form").onsubmit = async (e) => {
-    e.preventDefault();
+        if (data.token) {
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("username", data.username);
+            initApp();
+        } else {
+            alert(data.error);
+        }
+    };
 
-    const username = document.getElementById("register-username").value;
-    const password = document.getElementById("register-password").value;
+    // ---------- REGISTER ----------
+    document.getElementById("register-form").onsubmit = async (e) => {
+        e.preventDefault();
 
-    const res = await fetch("/api/register", {
-        method: "POST",
-        body: JSON.stringify({ username, password })
-    });
+        const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                username: document.getElementById("register-username").value,
+                password: document.getElementById("register-password").value
+            })
+        });
 
-    const data = await res.json();
-    alert(data.success ? "Registered!" : data.error);
-};
+        const data = await res.json();
+        alert(data.success ? "Registered!" : data.error);
+    };
+
+    // ---------- ADD GAME (FIXED) ----------
+    document.getElementById("game-form").onsubmit = async (e) => {
+        e.preventDefault();
+
+        await fetch("/api/games", {
+            method: "POST",
+            headers: {
+                "Authorization": localStorage.getItem("token"),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: document.getElementById("game-name").value,
+                hoursPlayed: document.getElementById("hours-played").value,
+                rank: document.getElementById("rank").value
+            })
+        });
+
+        await loadGames();
+
+        // 🔥 SWITCH TAB AFTER ADD
+        switchTab("list");
+
+        // 🔥 RESET FORM
+        document.getElementById("game-form").reset();
+    };
+
+    // AUTO LOGIN
+    if (localStorage.getItem("token")) initApp();
+});
 
 // ---------- APP ----------
 function initApp() {
@@ -129,23 +190,6 @@ function logout() {
     localStorage.clear();
     location.reload();
 }
-
-// ---------- ADD GAME ----------
-document.getElementById("game-form").onsubmit = async (e) => {
-    e.preventDefault();
-
-    await fetch("/api/games", {
-        method: "POST",
-        headers: { "Authorization": localStorage.getItem("token") },
-        body: JSON.stringify({
-            name: document.getElementById("game-name").value,
-            hoursPlayed: document.getElementById("hours-played").value,
-            rank: document.getElementById("rank").value
-        })
-    });
-
-    loadGames();
-};
 
 // ---------- LOAD GAMES ----------
 async function loadGames() {
@@ -184,7 +228,7 @@ async function loadGames() {
     });
 }
 
-// ---------- DELETE GAME ----------
+// ---------- DELETE ----------
 async function deleteGame(id) {
     await fetch(`/api/games/${id}`, {
         method: "DELETE",
@@ -193,9 +237,6 @@ async function deleteGame(id) {
 
     loadGames();
 }
-
-// AUTO LOGIN
-if (localStorage.getItem("token")) initApp();
 
 
 
